@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的环保电台</title>
+<style>
+  body{background:#111418;color:#d8dee6;font-family:system-ui,"Microsoft YaHei",sans-serif;margin:0;padding:16px;max-width:640px;margin:0 auto}
+  h1{font-size:20px;font-weight:600}
+  .tip{color:#8a93a0;font-size:13px;margin-bottom:16px}
+  .ep{background:#1a1f26;border-radius:12px;padding:14px;margin-bottom:12px}
+  .badge{display:inline-block;font-size:12px;border-radius:6px;padding:2px 8px;margin-right:8px}
+  .sleep{background:#2b2440;color:#b9a6f0}
+  .commute{background:#243447;color:#7fc2ff}
+  .t{font-size:15px;margin:6px 0}
+  .meta{color:#8a93a0;font-size:12px;margin-bottom:8px}
+  audio{width:100%}
+  a{color:#7fc2ff}
+</style>
+</head>
+<body>
+<h1>🎙️ 我的环保电台</h1>
+<div class="tip">睡前版＝慢速催眠（配播客App的定时关闭更好用）·通勤版＝高密度资讯<br>
+RSS订阅地址：<a id="rss" href="feed/podcast.xml">feed/podcast.xml</a>（复制这个链接加到播客App里）</div>
+<div id="list">加载中…</div>
+<script>
+fetch('feed/episodes.json').then(r=>r.json()).then(d=>{
+  const box=document.getElementById('list');
+  const base=d.site||'';
+  if(!d.episodes.length){box.textContent='还没有节目，去 GitHub Actions 手动跑一次。';return;}
+  box.innerHTML=d.episodes.map(e=>{
+    const cls=e.edition==='sleep'?'sleep':'commute';
+    const lab=e.edition==='sleep'?'🌙 睡前版':'🚲 通勤版';
+    const m=e.duration?`${Math.floor(e.duration/60)}分${e.duration%60}秒`:'';
+    return `<div class="ep"><span class="badge ${cls}">${lab}</span><span class="meta">${e.date||''} ${m}</span>
+    <div class="t">${e.title}</div>
+    <audio controls preload="none" src="${base}/${e.file}"></audio></div>`;
+  }).join('');
+}).catch(()=>document.getElementById('list').textContent='读取节目列表失败');
+</script>
+</body>
+</html>

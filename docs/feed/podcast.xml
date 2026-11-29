@@ -9,6 +9,15 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://chenfei2000fly-boop.github.io/envcast/cover.png"/>
     <item>
+      <title>11月29日 睡前版·睡前版·çæç¯å¢é</title>
+      <link>https://chenfei2000fly-boop.github.io/envcast</link>
+      <guid isPermaLink="false">2026-11-29-sleep.mp3</guid>
+      <pubDate>Sun, 29 Nov 2026 21:12:20 +0000</pubDate>
+      <description>睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。</description>
+      <enclosure url="https://chenfei2000fly-boop.github.io/envcast/episodes/2026-11-29-sleep.mp3" length="0" type="audio/mpeg"/>
+      <itunes:duration>0:00</itunes:duration>
+    </item>
+    <item>
       <title>11月27日 睡前版·睡前版·çæç¯å¢é</title>
       <link>https://chenfei2000fly-boop.github.io/envcast</link>
       <guid isPermaLink="false">2026-11-27-sleep.mp3</guid>
@@ -25,15 +34,6 @@
       <description>通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。</description>
       <enclosure url="https://chenfei2000fly-boop.github.io/envcast/episodes/2026-11-28-commute.mp3" length="316080" type="audio/mpeg"/>
       <itunes:duration>0:52</itunes:duration>
-    </item>
-    <item>
-      <title>11月29日 睡前版·睡前版·çæç¯å¢é</title>
-      <link>https://chenfei2000fly-boop.github.io/envcast</link>
-      <guid isPermaLink="false">2026-11-29-sleep.mp3</guid>
-      <pubDate>Sun, 29 Nov 2026 06:11:51 +0000</pubDate>
-      <description>睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。</description>
-      <enclosure url="https://chenfei2000fly-boop.github.io/envcast/episodes/2026-11-29-sleep.mp3" length="4935024" type="audio/mpeg"/>
-      <itunes:duration>13:42</itunes:duration>
     </item>
   </channel>
 </rss>

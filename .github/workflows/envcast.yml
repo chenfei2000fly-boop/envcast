@@ -1,0 +1,60 @@
+name: envcast 每日两集
+on:
+  schedule:
+    - cron: "0 23 * * *"   # 北京时间每天 07:00 → 通勤版
+    - cron: "0 13 * * *"   # 北京时间每天 21:00 → 睡前版
+  workflow_dispatch:        # 手动触发：可补往期节目
+    inputs:
+      edition:
+        description: "sleep=睡前版 commute=通勤版"
+        type: choice
+        options: [sleep, commute]
+        default: sleep
+      offset:
+        description: "回补几天前：0=今天 1=昨天 2=前天…（通勤版0自动取昨天新闻）"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: envcast
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 计算站点地址
+        run: |
+          echo "SITE_BASE=https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" >> $GITHUB_ENV
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 生成节目
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: |
+          EDITION="${{ github.event.inputs.edition }}"
+          if [ -z "$EDITION" ]; then
+            # 定时触发：UTC 23:00(北京7点)=通勤版，UTC 13:00(北京21点)=睡前版
+            if [ "${{ github.event.schedule }}" = "0 23 * * *" ]; then EDITION="commute"; else EDITION="sleep"; fi
+          fi
+          python envcast.py run --edition "$EDITION" --offset "${{ github.event.inputs.offset || '0' }}"
+
+      - name: 提交节目文件
+        run: |
+          git config user.name "envcast-bot"
+          git config user.email "action@users.noreply.github.com"
+          git add docs/
+          git commit -m "ep: ${{ github.event.inputs.edition || 'auto' }} $(date -u +%F-%H%M) [skip ci]" || echo "本次无变化"
+          git push

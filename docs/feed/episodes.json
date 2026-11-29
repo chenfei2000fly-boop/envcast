@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-11-27-sleep.mp3",
+   "file": "episodes/2026-11-27-sleep.mp3",
+   "title": "11月27日 睡前版·睡前版·çæç¯å¢é",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。",
+   "date": "2026-11-27",
+   "edition": "sleep",
+   "size": 641088,
+   "duration": 106,
+   "pubDate": "2026-11-29T08:06:12.882714+00:00"
+  },
+  {
    "guid": "2026-11-28-commute.mp3",
    "file": "episodes/2026-11-28-commute.mp3",
    "title": "11月28日 通勤版·通勤版·çæç¯å¢é",

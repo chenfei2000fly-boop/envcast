@@ -200,11 +200,12 @@ def fetch_article(url, max_chars=900):
 # ---------------- LLM ----------------
 
 def llm(messages, max_tokens=4000, temperature=0.6):
-    base = os.environ.get("LLM_API_BASE", "https://api.deepseek.com").rstrip("/")
+    # 用 or 处理空字符串：未配置的secret会展开为空值
+    base = (os.environ.get("LLM_API_BASE") or "https://api.deepseek.com").rstrip("/")
     key = os.environ.get("LLM_API_KEY")
     if not key:
         raise RuntimeError("缺少环境变量 LLM_API_KEY")
-    model = os.environ.get("LLM_MODEL", "deepseek-flash")
+    model = os.environ.get("LLM_MODEL") or "deepseek-flash"
     r = requests.post(f"{base}/chat/completions",
                       json={"model": model, "messages": messages,
                             "max_tokens": max_tokens, "temperature": temperature},

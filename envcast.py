@@ -84,6 +84,9 @@ def http_get(url, timeout=25, retries=2):
             r = requests.get(url, headers={"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"},
                              timeout=timeout)
             r.raise_for_status()
+            # 服务器不标编码时 requests 默认按 latin-1 解码，中文会全变乱码；改按内容检测
+            if "charset" not in (r.headers.get("Content-Type") or "").lower():
+                r.encoding = r.apparent_encoding or "utf-8"
             return r.text
         except Exception as e:  # noqa: BLE001
             last = e
@@ -211,7 +214,12 @@ def llm(messages, max_tokens=4000, temperature=0.6):
                             "max_tokens": max_tokens, "temperature": temperature},
                       headers={"Authorization": f"Bearer {key}"}, timeout=240)
     r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"].strip()
+    data = r.json()
+    content = data["choices"][0]["message"]["content"] or ""
+    if not content.strip():
+        raise RuntimeError(
+            f"LLM返回空内容(finish_reason={data['choices'][0].get('finish_reason')}, model={model})")
+    return content.strip()
 
 
 def llm_select(items, want=10):
@@ -287,7 +295,6 @@ def write_script(selected, edition, news_date):
 
 
 def make_title(selected, edition, news_date):
-    st = STYLES[edition]
     try:
         t = llm([{"role": "user", "content":
                   "根据下面新闻标题，写一个不超过20字的节目主题概括，纯文本无标点结尾：\n"
@@ -298,7 +305,7 @@ def make_title(selected, edition, news_date):
             return t
     except Exception:  # noqa: BLE001
         pass
-    return f"{st['label']}·{selected[0]['title'][:14]}"
+    return selected[0]['title'][:14]
 
 
 def tidy_for_tts(text):
@@ -427,6 +434,8 @@ def run(edition, offset):
     script = write_script(selected, edition, news_date)
     script = tidy_for_tts(script)
     log(f"文稿{len(script)}字")
+    if len(script) < 400:
+        raise RuntimeError(f"文稿仅{len(script)}字，疑似AI空稿，本次不发布节目（免得发出空文件）")
     (ROOT / "dev" / f"last_script_{edition}.txt").parent.mkdir(exist_ok=True)
     (ROOT / "dev" / f"last_script_{edition}.txt").write_text(script, encoding="utf-8")
 

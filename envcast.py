@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 EP_DIR = DOCS / "episodes"
 FEED_DIR = DOCS / "feed"
+KB_DIR = ROOT / "kb"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -52,7 +53,7 @@ STYLES = {
               "label": "睡前版", "target_chars": (3200, 4000), "parts": 2},
     # 通勤版：云希（阳光年轻），正常偏快，信息密度高
     "commute": {"voice": "zh-CN-YunxiNeural", "rate": "+10%", "pitch": "+2Hz",
-                "label": "通勤版", "target_chars": (1900, 2500), "parts": 1},
+                "label": "通勤版", "target_chars": (2400, 3200), "parts": 1},
 }
 
 SOURCES = [
@@ -186,7 +187,7 @@ def collect(news_date, allow_undated=True):
     return all_items
 
 
-def fetch_article(url, max_chars=900):
+def fetch_article(url, max_chars=1400):
     """抓正文前若干字，给LLM当素材。失败返回空串（LLM只用标题写）。"""
     try:
         html = http_get(url, timeout=20, retries=1)
@@ -281,9 +282,9 @@ def write_script(selected, edition, news_date):
 
     if edition == "commute":
         prompt = (
-            f"{PREAMBLE}\n今天是{date_cn}早间通勤时段。写一期不少于{lo}字的早间环保资讯（{lo}字是底线不是上限，写足再收，不许提前收尾）："
-            "开场一句问候＋今天日期（就一句）；然后逐条播报下面的新闻（每条3-5句：发生了什么+关键数字+对行业/从业者意味着什么，素材里有的细节要讲出来）；"
-            "条与条之间直接说下一条，禁止任何过渡句；结尾一句'以上就是今天的环保资讯，我们明天见'。"
+            f"{PREAMBLE}\n今天是{date_cn}早间通勤时段。写一期不少于{lo}字的新闻速报（{lo}字是底线不是上限，写足再收，不许提前收尾）："
+            "开场一句问候＋今天日期（就一句）；然后逐条播报下面的新闻（每条3-6句：发生了什么+关键数字+对行业/从业者意味着什么，素材里有的细节要讲出来）；"
+            "条与条之间直接说下一条，禁止任何过渡句；不要写结尾告别语（新闻讲完即止，结尾和知识栏目由系统统一处理）。"
             "同样一件事的多个来源只讲一次。\n\n新闻清单：\n" + ctx_lines
         )
         return llm([{"role": "user", "content": prompt}], max_tokens=8000)
@@ -327,6 +328,36 @@ def tidy_for_tts(text):
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"[ \t]+", " ", text)
     return text.strip()
+
+
+def load_kb():
+    """加载环保知识栏目库：kb/ 目录下每个txt，首行为标题，其余为正文。"""
+    out = []
+    for f in sorted(KB_DIR.glob("*.txt")) if KB_DIR.exists() else []:
+        try:
+            text = f.read_text(encoding="utf-8").strip()
+            first, _, body = text.partition("\n")
+            if first.strip() and body.strip():
+                out.append((first.strip(), body.strip()))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def assemble_commute(news_body, news_date):
+    """通勤版拼装：新闻速报 + 知识栏目按日期轮换补足时长 + 固定结尾。"""
+    entries = load_kb()
+    total = len(news_body)
+    target, cap, seg = 4800, 6, []
+    for i in range(cap):
+        if not entries or total >= target:
+            break
+        title, body = entries[(news_date.toordinal() * 3 + i) % len(entries)]
+        lead = "说完新闻，给你讲个行业里的门道。" if i == 0 else "再来一条。"
+        seg.append(f"{lead}今天的题目是《{title}》。{body}")
+        total += len(body)
+    parts = [news_body] + seg
+    return "\n\n".join(parts) + "\n\n好了，今天就到这里。以上就是今天的环保资讯，我们明天见。"
 
 
 # ---------------- TTS ----------------
@@ -439,7 +470,7 @@ def run(edition, offset):
     log(f"生成 {st['label']} 新闻日期={news_date}")
     items = collect(news_date, allow_undated=(offset == 0))
     log(f"共{len(items)}条候选")
-    selected = llm_select(items)
+    selected = llm_select(items, want=16 if edition == "commute" else 10)
     log(f"选定{len(selected)}条：")
     for it in selected:
         log(f"  [{it['tag']}] {it['title']}")
@@ -447,10 +478,14 @@ def run(edition, offset):
         it["body"] = fetch_article(it["url"])
     script = write_script(selected, edition, news_date)
     script = tidy_for_tts(script)
+    if edition == "commute":
+        # 去掉AI可能自带的结尾，知识栏目和固定结尾由系统统一拼装
+        news_body = re.sub(r"以上就是今天的环保资讯[^\n]*", "", script).strip()
+        script = assemble_commute(news_body, news_date)
     log(f"文稿{len(script)}字")
-    min_chars = 1200 if edition == "commute" else 2400
+    min_chars = 3600 if edition == "commute" else 2400
     if len(script) < min_chars:
-        raise RuntimeError(f"文稿仅{len(script)}字（要求不少于{min_chars}字），疑似AI偷懒，本次不发布节目")
+        raise RuntimeError(f"成稿仅{len(script)}字（要求不少于{min_chars}字），疑似AI偷懒，本次不发布节目")
     (ROOT / "dev" / f"last_script_{edition}.txt").parent.mkdir(exist_ok=True)
     (ROOT / "dev" / f"last_script_{edition}.txt").write_text(script, encoding="utf-8")
 

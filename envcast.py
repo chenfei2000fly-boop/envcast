@@ -209,17 +209,30 @@ def llm(messages, max_tokens=4000, temperature=0.6):
     if not key:
         raise RuntimeError("缺少环境变量 LLM_API_KEY")
     model = os.environ.get("LLM_MODEL") or "deepseek-flash"
-    r = requests.post(f"{base}/chat/completions",
-                      json={"model": model, "messages": messages,
-                            "max_tokens": max_tokens, "temperature": temperature},
-                      headers={"Authorization": f"Bearer {key}"}, timeout=240)
-    r.raise_for_status()
-    data = r.json()
-    content = data["choices"][0]["message"]["content"] or ""
-    if not content.strip():
-        raise RuntimeError(
-            f"LLM返回空内容(finish_reason={data['choices'][0].get('finish_reason')}, model={model})")
-    return content.strip()
+    last_err = None
+    for attempt in range(3):
+        try:
+            r = requests.post(f"{base}/chat/completions",
+                              json={"model": model, "messages": messages,
+                                    "max_tokens": max_tokens, "temperature": temperature},
+                              headers={"Authorization": f"Bearer {key}"}, timeout=300)
+            r.raise_for_status()
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            log(f"LLM请求异常(第{attempt + 1}次): {e}")
+            time.sleep(3)
+            continue
+        data = r.json()
+        content = data["choices"][0]["message"]["content"] or ""
+        if content.strip():
+            return content.strip()
+        reason = data["choices"][0].get("finish_reason")
+        # 思考型模型会把输出配额花在推理上，正文为空：加大配额重试
+        last_err = RuntimeError(f"LLM返回空内容(finish_reason={reason}, model={model}, max_tokens={max_tokens})")
+        log(f"LLM第{attempt + 1}次空返回(finish_reason={reason})，加大输出配额重试")
+        max_tokens = min(max_tokens * 2, 8192)
+        time.sleep(2)
+    raise last_err
 
 
 def llm_select(items, want=10):
@@ -233,7 +246,7 @@ def llm_select(items, want=10):
         "重复报道只保留一条。只输出JSON数组（如下 [0,3,5]），不要任何解释。\n\n" + lines
     )
     try:
-        out = llm([{"role": "user", "content": prompt}], max_tokens=200, temperature=0.2)
+        out = llm([{"role": "user", "content": prompt}], max_tokens=600, temperature=0.2)
         idx = json.loads(re.search(r"\[[\d,\s]*\]", out).group(0))
         picked = [items[i] for i in idx if 0 <= i < len(items)]
         if picked:
@@ -273,7 +286,7 @@ def write_script(selected, edition, news_date):
             "条与条之间直接说下一条，禁止任何过渡句；结尾一句'以上就是今天的环保资讯，我们明天见'。"
             "同样一件事的多个来源只讲一次。\n\n新闻清单：\n" + ctx_lines
         )
-        return llm([{"role": "user", "content": prompt}], max_tokens=6000)
+        return llm([{"role": "user", "content": prompt}], max_tokens=8000)
 
     part1_prompt = (
         f"{PREAMBLE}\n今天是{date_cn}晚间的睡前时段，这期节目的作用是让听众边听边放松、渐渐犯困。"
@@ -283,7 +296,7 @@ def write_script(selected, edition, news_date):
         "把长信息拆成短句，不制造紧迫感，避免'重磅''突发'这类词；平缓是指节奏慢，不是啰嗦，禁止车轱辘话和重复）。"
         "写到哪里算哪里，不要总结收尾（后半部分另外生成）。\n\n新闻清单：\n" + ctx_lines
     )
-    part1 = llm([{"role": "user", "content": part1_prompt}], max_tokens=6000)
+    part1 = llm([{"role": "user", "content": part1_prompt}], max_tokens=8000)
     part2_prompt = (
         f"{PREAMBLE}\n接续睡前栏目后半部分，约{int(lo * 0.45)}-{int(hi * 0.45)}字（上限不是目标，别硬凑），语气与前文一致、平缓催眠（平缓指节奏，不是啰嗦，禁止车轱辘话）。"
         "内容：剩余新闻（行业动态/AI等）逐条平静讲完；然后固定收尾："
@@ -291,7 +304,7 @@ def write_script(selected, edition, news_date):
         "现在，把手机放远一点，闭上眼睛，好好休息。晚安。'。\n\n前文最后400字（保持连贯）：\n"
         + part1[-400:] + "\n\n剩余新闻清单：\n" + ctx_lines
     )
-    part2 = llm([{"role": "user", "content": part2_prompt}], max_tokens=6000)
+    part2 = llm([{"role": "user", "content": part2_prompt}], max_tokens=8000)
     return part1 + "\n\n" + part2
 
 
@@ -300,7 +313,7 @@ def make_title(selected, edition, news_date):
         t = llm([{"role": "user", "content":
                   "根据下面新闻标题，写一个不超过20字的节目主题概括，纯文本无标点结尾：\n"
                   + "\n".join(it["title"] for it in selected[:8])}],
-                max_tokens=60, temperature=0.4)
+                max_tokens=300, temperature=0.4)
         t = t.split("\n")[0].strip().strip('"“”')
         if 4 <= len(t) <= 24:
             return t

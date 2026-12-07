@@ -268,8 +268,8 @@ def write_script(selected, edition, news_date):
 
     if edition == "commute":
         prompt = (
-            f"{PREAMBLE}\n今天是{date_cn}早间通勤时段。写一期约{lo}-{hi}字的早间环保资讯（这是上限不是目标，写完即收）："
-            "开场一句问候＋今天日期（就一句）；然后逐条播报下面的新闻（每条1-3句：发生了什么+对行业/从业者意味着什么）；"
+            f"{PREAMBLE}\n今天是{date_cn}早间通勤时段。写一期不少于{lo}字的早间环保资讯（{lo}字是底线不是上限，写足再收，不许提前收尾）："
+            "开场一句问候＋今天日期（就一句）；然后逐条播报下面的新闻（每条3-5句：发生了什么+关键数字+对行业/从业者意味着什么，素材里有的细节要讲出来）；"
             "条与条之间直接说下一条，禁止任何过渡句；结尾一句'以上就是今天的环保资讯，我们明天见'。"
             "同样一件事的多个来源只讲一次。\n\n新闻清单：\n" + ctx_lines
         )
@@ -435,8 +435,9 @@ def run(edition, offset):
     script = write_script(selected, edition, news_date)
     script = tidy_for_tts(script)
     log(f"文稿{len(script)}字")
-    if len(script) < 400:
-        raise RuntimeError(f"文稿仅{len(script)}字，疑似AI空稿，本次不发布节目（免得发出空文件）")
+    min_chars = 1200 if edition == "commute" else 2400
+    if len(script) < min_chars:
+        raise RuntimeError(f"文稿仅{len(script)}字（要求不少于{min_chars}字），疑似AI偷懒，本次不发布节目")
     (ROOT / "dev" / f"last_script_{edition}.txt").parent.mkdir(exist_ok=True)
     (ROOT / "dev" / f"last_script_{edition}.txt").write_text(script, encoding="utf-8")
 

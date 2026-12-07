@@ -2,6 +2,83 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-06-commute.mp3",
+   "file": "episodes/2026-12-06-commute.mp3",
+   "title": "12月6日 通勤版·本周环保大事盘点",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-06",
+   "edition": "commute",
+   "size": 1962720,
+   "duration": 327,
+   "pubDate": "2026-12-07T07:14:43.393569+00:00"
+  },
+  {
+   "guid": "2026-12-05-commute.mp3",
+   "file": "episodes/2026-12-05-commute.mp3",
+   "title": "12月5日 通勤版·治理项目与产业动向",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-05",
+   "edition": "commute",
+   "size": 1953504,
+   "duration": 325,
+   "pubDate": "2026-12-07T07:14:15.248535+00:00"
+  },
+  {
+   "guid": "2026-12-04-commute.mp3",
+   "file": "episodes/2026-12-04-commute.mp3",
+   "title": "12月4日 通勤版·胜诉巨款与新规动态",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-04",
+   "edition": "commute",
+   "size": 2040912,
+   "duration": 340,
+   "pubDate": "2026-12-07T07:13:23.086271+00:00"
+  },
+  {
+   "guid": "2026-12-03-commute.mp3",
+   "file": "episodes/2026-12-03-commute.mp3",
+   "title": "12月3日 通勤版·收购整合与订单热潮",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-03",
+   "edition": "commute",
+   "size": 2093472,
+   "duration": 348,
+   "pubDate": "2026-12-07T07:11:59.520378+00:00"
+  },
+  {
+   "guid": "2026-12-04-sleep.mp3",
+   "file": "episodes/2026-12-04-sleep.mp3",
+   "title": "12月4日 睡前版·垃圾焚烧的卖与买",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-04",
+   "edition": "sleep",
+   "size": 5450256,
+   "duration": 908,
+   "pubDate": "2026-12-07T07:10:58.515776+00:00"
+  },
+  {
+   "guid": "2026-12-03-sleep.mp3",
+   "file": "episodes/2026-12-03-sleep.mp3",
+   "title": "12月3日 睡前版·特许经营延期与央企换帅",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-03",
+   "edition": "sleep",
+   "size": 5355936,
+   "duration": 892,
+   "pubDate": "2026-12-07T07:08:38.603707+00:00"
+  },
+  {
+   "guid": "2026-12-02-sleep.mp3",
+   "file": "episodes/2026-12-02-sleep.mp3",
+   "title": "12月2日 睡前版·统计新司与绿电大市场",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。（补录）",
+   "date": "2026-12-02",
+   "edition": "sleep",
+   "size": 5652432,
+   "duration": 942,
+   "pubDate": "2026-12-07T07:06:22.410024+00:00"
+  },
+  {
    "guid": "2026-12-06-sleep.mp3",
    "file": "episodes/2026-12-06-sleep.mp3",
    "title": "12月6日 睡前版·生态环境部一周要闻（11.2",

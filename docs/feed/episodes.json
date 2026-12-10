@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-09-commute.mp3",
+   "file": "episodes/2026-12-09-commute.mp3",
+   "title": "12月9日 通勤版·生态环境部部长黄润秋赴四川省",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。",
+   "date": "2026-12-09",
+   "edition": "commute",
+   "size": 5849712,
+   "duration": 974,
+   "pubDate": "2026-12-10T11:04:33.539993+00:00"
+  },
+  {
    "guid": "2026-12-10-sleep.mp3",
    "file": "episodes/2026-12-10-sleep.mp3",
    "title": "12月10日 睡前版·水务行业政策市场与企业动态",

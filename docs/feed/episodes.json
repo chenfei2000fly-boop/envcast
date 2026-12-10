@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-10-sleep.mp3",
+   "file": "episodes/2026-12-10-sleep.mp3",
+   "title": "12月10日 睡前版·水务行业政策市场与企业动态",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。",
+   "date": "2026-12-10",
+   "edition": "sleep",
+   "size": 6500736,
+   "duration": 1083,
+   "pubDate": "2026-12-10T04:02:21.002374+00:00"
+  },
+  {
    "guid": "2026-12-08-sleep.mp3",
    "file": "episodes/2026-12-08-sleep.mp3",
    "title": "12月8日 睡前版·绿色产业与水务发展观察",

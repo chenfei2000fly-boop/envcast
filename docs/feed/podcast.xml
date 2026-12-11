@@ -9,6 +9,15 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://chenfei2000fly-boop.github.io/envcast/cover.png"/>
     <item>
+      <title>12月11日 睡前版·水务环保行业动态与趋势</title>
+      <link>https://chenfei2000fly-boop.github.io/envcast</link>
+      <guid isPermaLink="false">2026-12-11-sleep.mp3</guid>
+      <pubDate>Fri, 11 Dec 2026 06:30:01 +0000</pubDate>
+      <description>睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。</description>
+      <enclosure url="https://chenfei2000fly-boop.github.io/envcast/episodes/2026-12-11-sleep.mp3" length="7423200" type="audio/mpeg"/>
+      <itunes:duration>20:37</itunes:duration>
+    </item>
+    <item>
       <title>12月9日 通勤版·生态环境部部长黄润秋赴四川省</title>
       <link>https://chenfei2000fly-boop.github.io/envcast</link>
       <guid isPermaLink="false">2026-12-09-commute.mp3</guid>

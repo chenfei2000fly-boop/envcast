@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-16-sleep.mp3",
+   "file": "episodes/2026-12-16-sleep.mp3",
+   "title": "12月16日 睡前版·环保水务产业动态与转型观察",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。",
+   "date": "2026-12-16",
+   "edition": "sleep",
+   "size": 4866192,
+   "duration": 811,
+   "pubDate": "2026-12-16T21:36:03.962798+00:00"
+  },
+  {
    "guid": "2026-12-15-commute.mp3",
    "file": "episodes/2026-12-15-commute.mp3",
    "title": "12月15日 通勤版·环保水务行业动态与企业动向",
@@ -11,17 +22,6 @@
    "size": 5790096,
    "duration": 965,
    "pubDate": "2026-12-16T10:08:15.565847+00:00"
-  },
-  {
-   "guid": "2026-12-16-sleep.mp3",
-   "file": "episodes/2026-12-16-sleep.mp3",
-   "title": "12月16日 睡前版·环保水务行业动态与转型观察",
-   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。",
-   "date": "2026-12-16",
-   "edition": "sleep",
-   "size": 6653664,
-   "duration": 1108,
-   "pubDate": "2026-12-16T06:25:58.824724+00:00"
   },
   {
    "guid": "2026-12-14-commute.mp3",

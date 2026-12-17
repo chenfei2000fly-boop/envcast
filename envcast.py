@@ -65,10 +65,11 @@ SOURCES = [
      "base": "https://www.solidwaste.com.cn", "tag": "固废行业"},
     {"name": "中国大气网", "type": "e20", "url": "https://www.chndaqi.com/",
      "base": "https://www.chndaqi.com", "tag": "大气行业"},
-    {"name": "量子位", "type": "rss", "url": "https://www.qbitai.com/feed", "tag": "AI×环保",
-     "keywords": ["环保", "环境", "碳", "污染", "排放", "监测", "新能源", "生态", "气候",
-                  "可持续", "节能", "污水", "固废", "大气", "绿色", "环评", "光伏", "储能"]},
 ]
+
+# 领导活动/会议礼仪类新闻没有信息增量，抓到即弃
+LEADER_RE = re.compile(
+    r"调研|视察|会见|座谈|率队|看望|走访|慰问|出席|学习贯彻|(党组|党委)(召开|会议|理论学习)|宣讲")
 
 E20_RE = re.compile(r'<a[^>]+href="((?:https?://[^"]*?)?/news/(\d+)\.html)"[^>]*>\s*([^<>]{10,80}?)\s*</a>')
 MEE_RE = re.compile(r'<a[^>]+href="\./\d{6}/t(\d{8})_(\d+)\.shtml"[^>]*>\s*([^<>]{6,100}?)\s*</a>')
@@ -181,6 +182,9 @@ def collect(news_date, allow_undated=True):
             report.append(f"{src['name']}: {len(items)}条")
         except Exception as e:  # noqa: BLE001
             report.append(f"{src['name']}: 失败({e})")
+    before = len(all_items)
+    all_items = [it for it in all_items if not LEADER_RE.search(it["title"])]
+    log(f"剔除领导活动/会议类{before - len(all_items)}条")
     log("信源抓取 " + " | ".join(report))
     if not all_items:
         raise RuntimeError("所有信源都没有抓到内容，检查网络或把日志发回来调整信源")
@@ -242,8 +246,8 @@ def llm_select(items, want=10):
                       for i, it in enumerate(items))
     prompt = (
         "下面是今天抓到的环保相关新闻标题（格式：序号|来源|分类|日期|标题）。"
-        f"请为一位环保行业从业者挑选最多{want}条最值得知道的新闻：政策与法规、重大项目与中标、"
-        "碳与气候、行业企业动向优先；纯政治外事类、纯娱乐类、与环保明显无关的剔除；"
+        f"请为一位环保行业从业者挑选最多{want}条信息增量最大的新闻：重大项目与中标、行业企业动向、"
+        "碳与气候、有实质内容的政策与标准优先；领导调研视察类、会议礼仪类、纯政治外事类、纯娱乐类剔除；"
         "重复报道只保留一条。只输出JSON数组（如下 [0,3,5]），不要任何解释。\n\n" + lines
     )
     try:
@@ -537,7 +541,7 @@ def run(edition, offset):
         "guid": fname,
         "file": f"episodes/{fname}",
         "title": title,
-        "description": f"{st['label']}。素材来源：生态环境部、中国水网、中国固废网、中国大气网、量子位等公开报道。",
+        "description": f"{st['label']}。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。",
         "date": news_date.isoformat(),
         "edition": edition,
         "size": size,

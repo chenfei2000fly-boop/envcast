@@ -285,13 +285,14 @@ def write_script(selected, edition, news_date):
             f"{PREAMBLE}\n今天是{date_cn}早间通勤时段。写一期不少于{lo}字的新闻速报（{lo}字是底线不是上限，写足再收，不许提前收尾）："
             "开场一句问候＋今天日期（就一句）；然后逐条播报下面的新闻（每条3-6句：发生了什么+关键数字+对行业/从业者意味着什么，素材里有的细节要讲出来）；"
             "条与条之间直接说下一条，禁止任何过渡句；不要写结尾告别语（新闻讲完即止，结尾和知识栏目由系统统一处理）。"
+            "每条新闻的最后一句，给从业者一句具体的'跟你有关'：一个提醒、一个机会或一个风险；相邻两条的开头句式不要雷同。"
             "同样一件事的多个来源只讲一次。\n\n新闻清单：\n" + ctx_lines
         )
         return llm([{"role": "user", "content": prompt}], max_tokens=8000)
 
     part1_prompt = (
         f"{PREAMBLE}\n今天是{date_cn}晚间的睡前时段，这期节目的作用是让听众边听边放松、渐渐犯困。"
-        f"写本期的前半部分，约{int(lo * 0.55)}-{int(hi * 0.55)}字（上限不是目标，别硬凑）："
+        f"写本期的前半部分，不少于{int(lo * 0.55)}字（这是底线不是上限，写足再收，不许提前收尾）："
         "开场：欢迎收听环保夜话，今晚慢慢聊聊这一天环保行业发生的事，语气平缓（一两句就够）；"
         "然后从下面的新闻里挑政策与重大条目，用平静叙述的方式讲（每条2-4句，语速感要慢：多用逗号和句号，"
         "把长信息拆成短句，不制造紧迫感，避免'重磅''突发'这类词；平缓是指节奏慢，不是啰嗦，禁止车轱辘话和重复）。"
@@ -299,7 +300,7 @@ def write_script(selected, edition, news_date):
     )
     part1 = llm([{"role": "user", "content": part1_prompt}], max_tokens=8000)
     part2_prompt = (
-        f"{PREAMBLE}\n接续睡前栏目后半部分，约{int(lo * 0.45)}-{int(hi * 0.45)}字（上限不是目标，别硬凑），语气与前文一致、平缓催眠（平缓指节奏，不是啰嗦，禁止车轱辘话）。"
+        f"{PREAMBLE}\n接续睡前栏目后半部分，不少于{int(lo * 0.45)}字（底线不是上限，写足再收），语气与前文一致、平缓催眠（平缓指节奏，不是啰嗦，禁止车轱辘话）。"
         "内容：剩余新闻（行业动态/AI等）逐条平静讲完；然后固定收尾："
         "'今天的环保行业，就聊到这里。该知道的都知道了，剩下的，明天再说也不迟。"
         "现在，把手机放远一点，闭上眼睛，好好休息。晚安。'。\n\n前文最后400字（保持连贯）：\n"
@@ -344,15 +345,43 @@ def load_kb():
     return out
 
 
+def load_seen(days=6):
+    """读最近几天已播过的新闻标题，用于选稿去重。"""
+    try:
+        data = json.loads((DOCS / "seen.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+    today = datetime.now().date()
+    return {d: ts for d, ts in data.items()
+            if (datetime.fromisoformat(d).date() - today).days >= -days}
+
+
+def save_seen(news_date, titles):
+    """记录本集播过的新闻标题，保留最近6天，文件随仓库提交实现跨日去重。"""
+    f = DOCS / "seen.json"
+    try:
+        data = json.loads(f.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        data = {}
+    today = datetime.now().date()
+    data = {d: ts for d, ts in data.items()
+            if (datetime.fromisoformat(d).date() - today).days >= -6}
+    data[news_date.isoformat()] = titles
+    f.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def assemble_commute(news_body, news_date):
     """通勤版拼装：新闻速报 + 知识栏目按日期轮换补足时长 + 固定结尾。"""
     entries = load_kb()
     total = len(news_body)
-    target, cap, seg = 4800, 6, []
+    target, cap, seg = 5000, 4, []
+    # 轮换：以固定起点按"每天3条"推进，30条库十天一轮回，相邻天不重样
+    base_ord = datetime(2026, 11, 27).date().toordinal()
+    idx0 = ((news_date.toordinal() - base_ord) * cap) % len(entries) if entries else 0
     for i in range(cap):
         if not entries or total >= target:
             break
-        title, body = entries[(news_date.toordinal() * 3 + i) % len(entries)]
+        title, body = entries[(idx0 + i) % len(entries)]
         lead = "说完新闻，给你讲个行业里的门道。" if i == 0 else "再来一条。"
         seg.append(f"{lead}今天的题目是《{title}》。{body}")
         total += len(body)
@@ -470,6 +499,11 @@ def run(edition, offset):
     log(f"生成 {st['label']} 新闻日期={news_date}")
     items = collect(news_date, allow_undated=(offset == 0))
     log(f"共{len(items)}条候选")
+    seen = set(sum(load_seen().values(), []))
+    fresh = [it for it in items if it["title"] not in seen]
+    log(f"去重：{len(items)}条候选中剔除最近播过{len(items) - len(fresh)}条")
+    if len(fresh) >= 5:
+        items = fresh
     selected = llm_select(items, want=16 if edition == "commute" else 10)
     log(f"选定{len(selected)}条：")
     for it in selected:
@@ -483,7 +517,7 @@ def run(edition, offset):
         news_body = re.sub(r"以上就是今天的环保资讯[^\n]*", "", script).strip()
         script = assemble_commute(news_body, news_date)
     log(f"文稿{len(script)}字")
-    min_chars = 3600 if edition == "commute" else 2400
+    min_chars = 3600 if edition == "commute" else 2800
     if len(script) < min_chars:
         raise RuntimeError(f"成稿仅{len(script)}字（要求不少于{min_chars}字），疑似AI偷懒，本次不发布节目")
     (ROOT / "dev" / f"last_script_{edition}.txt").parent.mkdir(exist_ok=True)
@@ -494,6 +528,10 @@ def run(edition, offset):
     fname = f"{news_date.isoformat()}-{edition}.mp3"
     out = EP_DIR / fname
     size, dur = synth(script, edition, out)
+    # 文字稿存档 + 记录已播标题：方便随时回看审稿、次日选稿去重（都随仓库提交）
+    (DOCS / "scripts").mkdir(parents=True, exist_ok=True)
+    (DOCS / "scripts" / f"{news_date.isoformat()}-{edition}.txt").write_text(script, encoding="utf-8")
+    save_seen(news_date, [it["title"] for it in selected])
 
     meta = {
         "guid": fname,

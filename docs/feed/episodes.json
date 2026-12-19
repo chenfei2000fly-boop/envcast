@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-18-commute.mp3",
+   "file": "episodes/2026-12-18-commute.mp3",
+   "title": "12月18日 通勤版·水环境治理与生态保护协同推进",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。",
+   "date": "2026-12-18",
+   "edition": "commute",
+   "size": 5614560,
+   "duration": 935,
+   "pubDate": "2026-12-19T01:53:24.198170+00:00"
+  },
+  {
    "guid": "2026-12-18-sleep.mp3",
    "file": "episodes/2026-12-18-sleep.mp3",
    "title": "12月18日 睡前版·环保水务政策项目与企业动态",

@@ -9,6 +9,15 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://chenfei2000fly-boop.github.io/envcast/cover.png"/>
     <item>
+      <title>12月19日 通勤版·环保产业一周热点观察</title>
+      <link>https://chenfei2000fly-boop.github.io/envcast</link>
+      <guid isPermaLink="false">2026-12-19-commute.mp3</guid>
+      <pubDate>Sun, 20 Dec 2026 01:41:10 +0000</pubDate>
+      <description>通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。</description>
+      <enclosure url="https://chenfei2000fly-boop.github.io/envcast/episodes/2026-12-19-commute.mp3" length="6013728" type="audio/mpeg"/>
+      <itunes:duration>16:42</itunes:duration>
+    </item>
+    <item>
       <title>12月19日 睡前版·环保水务政策合作与项目动态</title>
       <link>https://chenfei2000fly-boop.github.io/envcast</link>
       <guid isPermaLink="false">2026-12-19-sleep.mp3</guid>

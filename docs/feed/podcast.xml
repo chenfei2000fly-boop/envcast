@@ -9,6 +9,15 @@
     <itunes:explicit>false</itunes:explicit>
     <itunes:image href="https://chenfei2000fly-boop.github.io/envcast/cover.png"/>
     <item>
+      <title>12月21日 睡前版·环保水务产业一周动态与技术创新</title>
+      <link>https://chenfei2000fly-boop.github.io/envcast</link>
+      <guid isPermaLink="false">2026-12-21-sleep.mp3</guid>
+      <pubDate>Mon, 21 Dec 2026 21:34:32 +0000</pubDate>
+      <description>睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。</description>
+      <enclosure url="https://chenfei2000fly-boop.github.io/envcast/episodes/2026-12-21-sleep.mp3" length="7582464" type="audio/mpeg"/>
+      <itunes:duration>21:03</itunes:duration>
+    </item>
+    <item>
       <title>12月20日 通勤版·环保产业变局与行业动态扫描</title>
       <link>https://chenfei2000fly-boop.github.io/envcast</link>
       <guid isPermaLink="false">2026-12-20-commute.mp3</guid>

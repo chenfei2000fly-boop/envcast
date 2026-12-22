@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-22-sleep.mp3",
+   "file": "episodes/2026-12-22-sleep.mp3",
+   "title": "12月22日 睡前版·环保产业合作创新与水务固废发展",
+   "description": "睡前版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。",
+   "date": "2026-12-22",
+   "edition": "sleep",
+   "size": 8338176,
+   "duration": 1389,
+   "pubDate": "2026-12-22T19:54:23.968032+00:00"
+  },
+  {
    "guid": "2026-12-21-commute.mp3",
    "file": "episodes/2026-12-21-commute.mp3",
    "title": "12月21日 通勤版·环保产业项目资本与垃圾处理动态",

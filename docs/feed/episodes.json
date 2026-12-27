@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-26-commute.mp3",
+   "file": "episodes/2026-12-26-commute.mp3",
+   "title": "12月26日 通勤版·环保行业洗牌与垃圾发电新增长",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。",
+   "date": "2026-12-26",
+   "edition": "commute",
+   "size": 4000320,
+   "duration": 666,
+   "pubDate": "2026-12-27T02:12:54.203256+00:00"
+  },
+  {
    "guid": "2026-12-26-sleep.mp3",
    "file": "episodes/2026-12-26-sleep.mp3",
    "title": "12月26日 睡前版·固废行业存量转型与项目运营新机遇",

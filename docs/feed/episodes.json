@@ -2,6 +2,17 @@
  "site": "https://chenfei2000fly-boop.github.io/envcast",
  "episodes": [
   {
+   "guid": "2026-12-30-commute.mp3",
+   "file": "episodes/2026-12-30-commute.mp3",
+   "title": "12月30日 通勤版·生态环境部党组举行理论学习中",
+   "description": "通勤版。素材来源：生态环境部、中国水网、中国固废网、中国大气网等公开报道。",
+   "date": "2026-12-30",
+   "edition": "commute",
+   "size": 6034608,
+   "duration": 1005,
+   "pubDate": "2026-12-31T03:23:57.293266+00:00"
+  },
+  {
    "guid": "2026-12-30-sleep.mp3",
    "file": "episodes/2026-12-30-sleep.mp3",
    "title": "12月30日 睡前版·环保上市公司动态及项目进展",
